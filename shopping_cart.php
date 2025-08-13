@@ -78,33 +78,39 @@
       <div class="row">
         <div class="col-md-6">
           <div class="bg-light shadow-sm border-0 rounded-3 p-4">
-            <h2>Shopping Cart Calculator:</h2>
-            <?php
-          # 4. --- Discount Logic & Final Total Calculation ---
-          # 3. --- Display Itemized Bill & Calculations ---
-          foreach ($products as $name => $details) :
-            // Implement error handling for negative quantities
-            if ($details['quantity'] < 0) {
-              $details['quantity'] = 0;
-              echo "<p class='text-danger'>Warning: Invalid quantity for $name. Quantity reset to 0.</p>";
-            }
-            // Calculate the total price for the current product
-            $productTotal = $details['price'] * $details['quantity'];
-            // Display the itemized bill line
-            echo "$name: £" . number_format($productTotal, 2) . " (" . $details['quantity'] . " @ £" . number_format($details['price'], 2) . " each)<br>";
-          endforeach;
-          ?>
-          <br>
-          <hr>
-          <p>Subtotal: <span class="text-black float-end">£<?php echo number_format($subtotal, 2) ?></span></p>
-          <?php if ($discountAmount > 0) : ?>
-            <p>Discount: <span class="text-black float-end">-£<?php echo number_format($discountAmount, 2) ?></span></p>
-          <?php endif; ?>
-          <p>Tax (<?php echo ($taxRate * 100); ?>%): <span class="text-black float-end">£<?php echo number_format($taxAmount, 2); ?></span></p>
-          <h3>Total Price: <span class="text-black float-end"><strong>£<?php echo number_format($finalTotal, 2); ?></strong></span></h3>
+            <h4>Shopping Cart Calculator <span class="text-black float-end"><i class="fa fa-shopping-cart"></i> <strong>(<?php echo cart_product_count($products); ?> Items)</strong></span>
+            </h4>
+            <hr>
+            <?php foreach ($products as $name => $details) : ?>
+              <p>
+                <a href='#'><?php echo $name ?></a> 
+                <span class="text-secondary float-end"><strong>£<?php echo number_format($details['price'] * max(0, $details['quantity']), 2); ?></strong></span>
+                <br><small><strong>Qty:</strong> <?php echo max(0, $details['quantity']); ?> @ £<?php echo number_format($details['price'], 2) ?> each</small>
+                <!-- 8. Implement error handling for negative quantities -->
+                <?php if ($details['quantity'] < 0) : ?>
+                  <p class='text-danger'>Warning: Invalid quantity for <?php $name ?>. Quantity reset to 0.</p>
+                <?php endif; ?>
+              </p>
+            <?php endforeach ?>
+            <hr>
+            <p>Subtotal: <span class="text-black float-end">£<?php echo number_format($subtotal, 2) ?></span></p>
+            <?php if ($discountAmount > 0) : ?>
+              <p>Discount: <span class="text-black float-end">-£<?php echo number_format($discountAmount, 2) ?></span></p>
+            <?php endif; ?>
+            <p>Tax (<?php echo ($taxRate * 100); ?>%): <span class="text-black float-end">£<?php echo number_format($taxAmount, 2); ?></span><br>
+            <hr>
+            <h3>Total Price: <span class="text-black float-end"><strong>£<?php echo number_format($finalTotal, 2) ?></strong></span></h3>
+            <!-- if cart has items, display the Checkout link -->
+            <?php if (cart_product_count($products) > 0) : ?>
+              <p class="d-grid gap-2 mx-auto">
+                <input class="btn btn-success btn-lg col-md-6 mx-auto" type="submit" value="Continue to checkout" />
+              </p>
+            <?php endif; ?>
           </div>
-          
-          <!-- 5. --- Utilize PHP Math Functions ---   -->
+        </div>
+
+        <!-- 5. --- Utilize PHP Math Functions ---   -->
+        <div class="col-md-6">
           <div class="bg-light shadow-sm border-0 rounded-3 m-4 p-4">
             <h3>Math Functions Demonstration:</h3>
             <p>
@@ -114,50 +120,11 @@
               Rounded total: £<?php echo number_format(round($finalTotal, 1), 2); ?><br>
               Random number between 1 and 1000: <?php echo rand(1, 1000); ?><br><br>
             </p>
-          </div>
-        </div>
-        
-        <div class="col-md-6">
-          <div class="container bg-light text-left shadow-sm border-1 rounded-3 m-4 p-4">
-            <h4>
-              Cart <span class="text-black float-end"><i class="fa fa-shopping-cart"></i> <strong>(<?php echo cart_product_count($products) ?> Items)</strong></span>
-            </h4>
-            <hr>
-            <?php foreach ($products as $name => $details) : ?>
-              <p>
-                <a href='#'><?php echo $name ?></a> 
-                <span class="text-secondary float-end"><strong>£<?php echo number_format($details['price'] * $details['quantity'], 2); ?></strong></span>
-                <br><small><strong>Qty:</strong> <?php echo $details['quantity'] ?> @ £<?php echo number_format($details['price'], 2) ?> each</small>
-                <!-- 8. Implement error handling for negative quantities -->
-                <?php if ($details['quantity'] < 0) :
-                $details['quantity'] = 0;
-                echo "<p class='text-danger'>Warning: Invalid quantity for $name. Quantity reset to 0.</p>";
-                endif;
-                ?>
-              </p>
-            <?php endforeach ?>
-            <hr>
-            <p>
-              
-          <p>
-            Subtotal: <span class="text-black float-end">£<?php echo number_format($subtotal, 2) ?></span><br>
-            <?php if ($discountAmount > 0) : ?>
-              Discount: <span class="text-black float-end">-£<?php echo number_format($discountAmount, 2) ?></span><br>
-            <?php endif; ?>
-            Tax (<?php echo ($taxRate * 100); ?>%): <span class="text-black float-end">£<?php echo number_format($taxAmount, 2); ?></span><br>
-            <hr>
-            Total <span class="text-black float-end"><strong>£<?php echo number_format($finalTotal, 2) ?></strong></span></p>
-              <!-- if cart has items, display the Checkout link -->
-              <?php if (cart_product_count($products) > 0) : ?>
-                <p class="d-grid gap-2 mx-auto">
-                  <input class="btn btn-success btn-lg col-md-6 mx-auto" type="submit" value="Continue to checkout" />
-                </p>
-              <?php endif; ?>
             </div>
           </div>
+
         </div>
-      </div>
-      
+      </div>    
       <?php
       # Potential Improvements:
       /* 8. --- Error Handling (Optional):
